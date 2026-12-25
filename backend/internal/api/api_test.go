@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"github.com/navloom/navloom/backend/internal/model"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -10,7 +11,7 @@ import (
 func TestHealth(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/api/health", nil)
 	res := httptest.NewRecorder()
-	NewHandler().ServeHTTP(res, req)
+	NewHandler(model.Mock{}, model.Info{Mode: "mock", Name: "Demo"}).ServeHTTP(res, req)
 
 	if res.Code != http.StatusOK {
 		t.Fatalf("status = %d; want 200", res.Code)
@@ -32,7 +33,7 @@ func TestHealth(t *testing.T) {
 func TestUnsupportedMethod(t *testing.T) {
 	res := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodPost, "/api/health", nil)
-	NewHandler().ServeHTTP(res, req)
+	NewHandler(model.Mock{}, model.Info{Mode: "mock", Name: "Demo"}).ServeHTTP(res, req)
 	if res.Code != http.StatusMethodNotAllowed {
 		t.Fatalf("status = %d; want 405", res.Code)
 	}

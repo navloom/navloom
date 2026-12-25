@@ -2,7 +2,11 @@
 
 ## Current scope
 
-A single Go HTTP process and a TypeScript client boundary. The initial contract is `GET /api/health`, which returns HTTP 200 with JSON `{"status":"ok"}`. This is a liveness check, not a promise that future models or runtimes are available.
+A single Go HTTP process and a React + Vite TypeScript client. `GET /api/health` is a liveness check, not a model availability guarantee. `GET /api/model` exposes the configured model mode and name (never its credentials). `POST /api/chat` streams one prompt response as newline-delimited JSON (NDJSON).
+
+Each line is a JSON event: `{"type":"delta","text":"..."}`, `{"type":"done"}`, or `{"type":"error","text":"..."}`. Errors before streaming use ordinary HTTP status codes. An error or missing terminal event means the response is incomplete. Cancelling the browser request propagates through Go's request context to model inference.
+
+Go translates provider SSE frames into our own events. That keeps the frontend independent of a provider's wire protocol. No conversation data is persisted and no generated output is executed.
 
 ## Proposed evolution
 
@@ -20,7 +24,7 @@ Model provider adapter   Workspace runtime boundary
 Open-weight inference    Isolated execution and previews
 ```
 
-This is a direction, not a committed implementation design. Model protocol, UI framework, persistence, isolation mechanism, authentication and deployment are not selected yet.
+This is a direction, not a committed implementation design. React + Vite and a configurable OpenAI-compatible model adapter are selected for this slice. Concrete hosted model, persistence, isolation mechanism, authentication and deployment are not selected yet.
 
 ## Why start here?
 
@@ -32,7 +36,7 @@ This is a direction, not a committed implementation design. Model protocol, UI f
 ## Milestones
 
 1. Establish API contract, tests, development workflow and CI.
-2. Choose the UI framework, editor and model provider interface; implement a thin prompt-to-response flow.
+2. Implement a thin prompt-to-response flow with React + Vite and a model adapter; choose an editor separately.
 3. Add explicit project/file operations with path validation and auditable changes.
 4. Select and threat-model the isolated execution runtime before enabling commands or previews.
 5. Build the iterative agent loop, bounded by time, cost and permissions.
