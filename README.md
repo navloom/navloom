@@ -12,7 +12,7 @@ Navloom is an open-source, AI-powered software development platform. Our goal is
 
 ## Status
 
-Early foundation: a Go API with a health endpoint and a tested TypeScript client contract. No editor, AI agent, sandbox or hosted service has been implemented yet.
+First vertical slice: a local React web interface, a Go streaming API, and a configurable model adapter. Demo mode works offline. No editor, AI agent, sandbox or hosted service has been implemented yet.
 
 ## Repository layout
 
@@ -36,22 +36,40 @@ cd backend
 go run ./cmd/navloom
 ```
 
-In a separate terminal:
+In a separate terminal, from the repository root:
 
 ```sh
-curl http://127.0.0.1:8080/api/health
+cd frontend
+npm ci
+npm run dev
 ```
 
-Expected JSON: `{"status":"ok"}`.
+Open http://127.0.0.1:5173. Demo mode is the default and deliberately returns a labelled simulated response without inference or credentials.
+
+### Connect a model
+
+Use an OpenAI-compatible chat completions endpoint. For example, if you already run Ollama locally with a model installed:
+
+```sh
+cd backend
+NAVLOOM_MODEL_MODE=live \
+NAVLOOM_MODEL_BASE_URL=http://127.0.0.1:11434/v1 \
+NAVLOOM_MODEL=YOUR_INSTALLED_MODEL \
+go run ./cmd/navloom
+```
+
+For a hosted open-weight model, use the provider's HTTPS API base URL ending in its version path (often `/v1`), the exact hosted model ID, and set `NAVLOOM_MODEL_API_KEY` in your shell securely (never in the frontend or committed files). Prompts are sent to the configured provider in live mode. The adapter currently requires streaming chat completions with text deltas and a `[DONE]` event.
+
+Do not expose either development server publicly. They are designed for local use without authentication.
 
 Run the tests from the repository root:
 
 ```sh
 (cd backend && go test ./...)
-(cd frontend && npm test)
+(cd frontend && npm ci && npm test && npm run build)
 ```
 
-The TypeScript tests use Node's built-in test runner and type stripping. Full browser bundling and static type-checking are deferred until we select a frontend toolchain.
+The TypeScript tests use Node's built-in test runner and type stripping. The Vite build also runs strict TypeScript type-checking.
 
 ## Contributing
 
